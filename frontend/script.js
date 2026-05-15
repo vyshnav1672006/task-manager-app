@@ -1,40 +1,116 @@
-const form = document.getElementById("contactForm");
+const API = "http://localhost:5000";
 
-form.addEventListener("submit", async (e) => {
+let token = "";
 
-    e.preventDefault();
+async function register() {
 
-    const data = {
+  const name = document.getElementById("name").value;
 
-        name: document.getElementById("name").value,
+  const email = document.getElementById("email").value;
 
-        email: document.getElementById("email").value,
+  const password = document.getElementById("password").value;
 
-        message: document.getElementById("message").value
-    };
+  const res = await fetch(`${API}/register`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      name,
+      email,
+      password
+    })
+  });
 
-    try {
+  const data = await res.json();
 
-        const response = await fetch("https://portfolio-backend-c82r.onrender.com/contact",
-            {
-                method: "POST",
+  alert(data.message);
+}
 
-                headers: {
-                    "Content-Type": "application/json"
-                },
+async function login() {
 
-                body: JSON.stringify(data)
-            }
-        );
+  const email = document.getElementById("email").value;
 
-        const result = await response.json();
+  const password = document.getElementById("password").value;
 
-        document.getElementById("status").innerText =
-        result.message;
+  const res = await fetch(`${API}/login`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      email,
+      password
+    })
+  });
 
-    } catch (error) {
+  const data = await res.json();
 
-        document.getElementById("status").innerText =
-        "Error sending message";
+  token = data.token;
+
+  localStorage.setItem("token", token);
+
+  alert("Login Successful");
+
+  getTasks();
+}
+
+async function addTask() {
+
+  const task = document.getElementById("taskInput").value;
+
+  await fetch(`${API}/tasks`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: token
+    },
+    body: JSON.stringify({ task })
+  });
+
+  getTasks();
+}
+
+async function getTasks() {
+
+  token = localStorage.getItem("token");
+
+  const res = await fetch(`${API}/tasks`, {
+    headers: {
+      Authorization: token
     }
-});
+  });
+
+  const tasks = await res.json();
+
+  const taskList = document.getElementById("taskList");
+
+  taskList.innerHTML = "";
+
+  tasks.forEach((t) => {
+
+    taskList.innerHTML += `
+      <div class="task">
+        <span>${t.task}</span>
+
+        <button onclick="deleteTask('${t._id}')">
+          Delete
+        </button>
+      </div>
+    `;
+  });
+}
+
+async function deleteTask(id) {
+
+  await fetch(`${API}/tasks/${id}`, {
+    method: "DELETE",
+    headers: {
+      Authorization: token
+    }
+  });
+
+  getTasks();
+}
+
+getTasks();

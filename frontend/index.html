@@ -1,84 +1,90 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Vyshnav Portfolio</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Manager</title>
+
   <link rel="stylesheet" href="style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
 </head>
+
 <body>
 
-  <header>
-    <h1>Vyshnav PS</h1>
-    <p>Full Stack Developer</p>
-  </header>
+  <div class="container">
 
-  <section class="about">
-    <h2>About Me</h2>
-    <p>
-      I am a beginner full stack developer passionate about web development.
-    </p>
-  </section>
+    <div class="top">
 
-  <section class="skills">
-    <h2>Skills</h2>
-    <ul>
-      <li>HTML</li>
-      <li>CSS</li>
-      <li>JavaScript</li>
-      <li>Node.js</li>
-      <li>MongoDB</li>
-    </ul>
-  </section>
+      <h1>Task Manager</h1>
 
-  <section class="projects">
-    <h2>Projects</h2>
+      <p>Manage your daily tasks easily</p>
 
-    <div class="card">
-      <h3>Portfolio Website</h3>
-      <p>Responsive personal portfolio website.</p>
     </div>
 
+    <!-- AUTH -->
+
     <div class="card">
-      <h3>Login System</h3>
-      <p>Authentication system using Node.js.</p>
-    </div>
 
-  </section>
+      <h2>Authentication</h2>
 
- <section class="contact">
-    <h2>Contact Me</h2>
+      <input type="text" id="name" placeholder="Enter Name">
 
-    <form id="contactForm">
+      <input type="email" id="email" placeholder="Enter Email">
 
-        <input 
-        type="text" 
-        id="name" 
-        placeholder="Your Name"
-        required
-        >
+      <input type="password" id="password" placeholder="Enter Password">
 
-        <input 
-        type="email" 
-        id="email" 
-        placeholder="Your Email"
-        required
-        >
+      <div class="btn-group">
 
-        <textarea 
-        id="message" 
-        placeholder="Your Message"
-        required
-        ></textarea>
-
-        <button type="submit">
-            Send
+        <button onclick="register()">
+          Register
         </button>
 
-    </form>
+        <button onclick="login()">
+          Login
+        </button>
 
-    <p id="status"></p>
-</section>
+      </div>
+
+    </div>
+
+    <!-- TASK -->
+
+    <div class="card">
+
+      <h2>Add New Task</h2>
+
+      <div class="task-input">
+
+        <input type="text" id="taskInput" placeholder="Enter your task">
+
+        <button onclick="addTask()">
+          Add
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- TASK LIST -->
+
+    <div class="card">
+
+      <h2>Your Tasks</h2>
+
+      <div id="taskList"></div>
+
+    </div>
+
+  </div>
+
   <script src="script.js"></script>
+
 </body>
+
 </html>

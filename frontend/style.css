@@ -1,64 +1,131 @@
-body{
-  font-family: Arial;
-  margin:0;
-  padding:0;
-  background:#f4f4f4;
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-header{
-  background:#111827;
-  color:white;
-  text-align:center;
-  padding:50px;
+body {
+  background: #0f172a;
+  font-family: 'Poppins', sans-serif;
+  color: white;
+  min-height: 100vh;
+  padding: 40px 20px;
 }
 
-section{
-  padding:40px;
+.container {
+  max-width: 700px;
+  margin: auto;
 }
 
-h2{
-  color:#111827;
+.top {
+  text-align: center;
+  margin-bottom: 30px;
 }
 
-.skills ul{
-  list-style:none;
-  padding:0;
+.top h1 {
+  font-size: 42px;
+  margin-bottom: 10px;
 }
 
-.skills li{
-  background:#2563eb;
-  color:white;
-  display:inline-block;
-  padding:10px 20px;
-  margin:5px;
-  border-radius:5px;
+.top p {
+  color: #94a3b8;
 }
 
-.card{
-  background:white;
-  padding:20px;
-  margin:10px 0;
-  border-radius:10px;
+.card {
+  background: #1e293b;
+  padding: 25px;
+  border-radius: 16px;
+  margin-bottom: 20px;
+  box-shadow: 0 0 20px rgba(0,0,0,0.3);
 }
 
-form{
-  display:flex;
-  flex-direction:column;
+.card h2 {
+  margin-bottom: 20px;
+  font-size: 22px;
 }
 
-input,textarea{
-  margin:10px 0;
-  padding:12px;
+input {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  margin-bottom: 15px;
+  background: #334155;
+  color: white;
+  font-size: 15px;
 }
 
-button{
-  background:#2563eb;
-  color:white;
-  padding:12px;
-  border:none;
-  cursor:pointer;
+input::placeholder {
+  color: #cbd5e1;
 }
 
-button:hover{
-  background:#1d4ed8;
+.btn-group {
+  display: flex;
+  gap: 10px;
+}
+
+button {
+  flex: 1;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  background: #3b82f6;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #2563eb;
+  transform: translateY(-2px);
+}
+
+.task-input {
+  display: flex;
+  gap: 10px;
+}
+
+#taskList {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.task {
+  background: #334155;
+  padding: 16px;
+  border-radius: 12px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.task span {
+  font-size: 16px;
+}
+
+.task button {
+  background: crimson;
+  max-width: 120px;
+}
+
+.task button:hover {
+  background: red;
+}
+
+@media (max-width: 600px) {
+
+  .task-input {
+    flex-direction: column;
+  }
+
+  .btn-group {
+    flex-direction: column;
+  }
+
+  .top h1 {
+    font-size: 32px;
+  }
 }

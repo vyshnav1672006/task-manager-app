@@ -1,8 +1,11 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
+const dotenv = require("dotenv");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 
-require("dotenv").config();
+dotenv.config();
 
 const app = express();
 
@@ -10,73 +13,133 @@ app.use(cors());
 app.use(express.json());
 
 mongoose.connect(process.env.MONGO_URI)
+.then(() => console.log("MongoDB Connected"))
+.catch(err => console.log(err));
 
-.then(() => {
-    console.log("MongoDB Connected");
-})
-
-.catch((err) => {
-    console.log("MongoDB Error:", err);
+const UserSchema = new mongoose.Schema({
+  name: String,
+  email: String,
+  password: String
 });
 
-
-// DATABASE SCHEMA
-
-const ContactSchema = new mongoose.Schema({
-
-    name: String,
-
-    email: String,
-
-    message: String
+const TaskSchema = new mongoose.Schema({
+  task: String,
+  userId: String
 });
 
+const User = mongoose.model("User", UserSchema);
+const Task = mongoose.model("Task", TaskSchema);
 
-// MODEL
+function auth(req, res, next) {
 
-const Contact = mongoose.model(
-    "Contact",
-    ContactSchema
-);
+  const token = req.headers.authorization;
 
+  if (!token) {
+    return res.status(401).json({
+      message: "No token"
+    });
+  }
 
-// ROUTE
+  try {
 
-app.post("/contact", async (req, res) => {
+    const decoded = jwt.verify(
+      token,
+      process.env.JWT_SECRET
+    );
 
-    try {
+    req.user = decoded;
 
-        const newContact = new Contact({
+    next();
 
-            name: req.body.name,
+  } catch {
+    res.status(401).json({
+      message: "Invalid token"
+    });
+  }
+}
 
-            email: req.body.email,
+app.post("/register", async (req, res) => {
 
-            message: req.body.message
-        });
+  const { name, email, password } = req.body;
 
-        await newContact.save();
+  const hashedPassword = await bcrypt.hash(password, 10);
 
-        res.json({
-            message: "Message Sent Successfully"
-        });
+  await User.create({
+    name,
+    email,
+    password: hashedPassword
+  });
 
-    } catch (error) {
-
-        res.status(500).json({
-            message: "Error Saving Message"
-        });
-    }
+  res.json({
+    message: "User Registered"
+  });
 });
 
+app.post("/login", async (req, res) => {
 
-app.get("/", (req, res) => {
+  const { email, password } = req.body;
 
-    res.send("Backend Running Successfully");
+  const user = await User.findOne({ email });
+
+  if (!user) {
+    return res.json({
+      message: "User not found"
+    });
+  }
+
+  const isMatch = await bcrypt.compare(
+    password,
+    user.password
+  );
+
+  if (!isMatch) {
+    return res.json({
+      message: "Wrong Password"
+    });
+  }
+
+  const token = jwt.sign(
+    {
+      id: user._id
+    },
+    process.env.JWT_SECRET
+  );
+
+  res.json({
+    token
+  });
 });
 
+app.post("/tasks", auth, async (req, res) => {
 
-app.listen(5000, () => {
+  await Task.create({
+    task: req.body.task,
+    userId: req.user.id
+  });
 
-    console.log("Server Running on Port 5000");
+  res.json({
+    message: "Task Added"
+  });
+});
+
+app.get("/tasks", auth, async (req, res) => {
+
+  const tasks = await Task.find({
+    userId: req.user.id
+  });
+
+  res.json(tasks);
+});
+
+app.delete("/tasks/:id", auth, async (req, res) => {
+
+  await Task.findByIdAndDelete(req.params.id);
+
+  res.json({
+    message: "Task Deleted"
+  });
+});
+
+app.listen(process.env.PORT, () => {
+  console.log("Server Running");
 });
